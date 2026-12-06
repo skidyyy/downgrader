@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>downgrader</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="entete">
+  <img id="logo-gauche" class="entete__image entete__image--gauche" alt="Downgrader" hidden>
+</header>
+
+<main class="scene">
+
+  <div class="ecran">
+    <img id="logo-droite" class="robot" alt="" hidden>
+    <section class="plaque" aria-labelledby="titre-depot">
+      <h1 id="titre-depot">Ableton 12 vers 11</h1>
+      <p class="plaque__texte">Dépose un projet .als créé avec Ableton 12. Le fichier est converti dans ton navigateur, rien n’est envoyé.</p>
+
+      <input id="fichier" class="fichier" type="file" accept=".als">
+      <label for="fichier" id="zone" class="zone">
+        <span class="zone__titre">Choisir un fichier .als</span>
+        <span class="zone__aide">ou le glisser ici</span>
+      </label>
+      <p id="statut" class="statut" role="status" aria-live="polite"></p>
+
+      <details class="options">
+        <summary>Options</summary>
+        <label class="options__ligne">
+          <input type="checkbox" id="opt-grooves">
+          <span>Supprimer les grooves du projet</span>
+        </label>
+        <label class="options__champ">
+          <span>Autres appareils à retirer, séparés par une virgule</span>
+          <input type="text" id="opt-extra" placeholder="Nom interne donné par Ableton 11">
+        </label>
+      </details>
+    </section>
+
+    <footer class="pied">
+      <p>Méthode non officielle, sans garantie. Testé sur Ableton Live 12.4.3.</p>
+    </footer>
+  </div>
+
+  <div class="suite">
+    <section id="resultat" class="plaque" aria-labelledby="titre-resultat" hidden>
+      <h2 id="titre-resultat">Fichier converti</h2>
+      <a id="telecharger" class="bouton" href="#">Télécharger</a>
+      <p class="plaque__texte">Travaille toujours sur une copie. Ouvre le fichier dans Ableton 11 et vérifie le résultat.</p>
+
+      <h3>Appareils supprimés</h3>
+      <ul id="liste-supprimes" class="liste"></ul>
+      <details id="details-pistes" class="pistes" hidden>
+        <summary>Voir les pistes concernées</summary>
+        <ul id="liste-pistes" class="liste-pistes"></ul>
+      </details>
+
+      <div id="bloc-convertis" hidden>
+        <h3>Appareils convertis</h3>
+        <ul id="liste-convertis" class="liste"></ul>
+      </div>
+
+      <div id="bloc-notes" hidden>
+        <h3>À noter</h3>
+        <ul id="liste-notes" class="liste liste--alerte"></ul>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
