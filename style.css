@@ -46,7 +46,11 @@ body::after {
   pointer-events: none;
 }
 .entete__image { display: block; height: auto; }
-.entete__image--gauche { width: clamp(12rem, 52vw, 56rem); }
+.entete__image--gauche { 
+  width: 42rem;       /* Taille du logo */
+  margin-left: 2rem;  /* Décalage horizontal */
+  margin-top: 1rem;   /* Décalage vertical */
+ }
 .entete__image[hidden] { display: none; }
 
 .scene { position: relative; z-index: 1; }
@@ -66,11 +70,11 @@ body::after {
 /* Robot : en bas à droite, dimensionné pour tenir à droite de la feuille, jamais dessous */
 .robot {
   position: absolute;
-  right: 1rem;
-  bottom: .75rem;
+  right: 2rem;       /* Distance depuis la droite */
+  bottom: 1rem;      /* Distance depuis le bas */
   display: block;
   height: auto;
-  width: clamp(9rem, calc((100vw - var(--largeur)) / 2 - 1.5rem), 44rem);
+  width: 46rem;      /* Taille du robot */
   pointer-events: none;
 }
 .robot[hidden] { display: none; }
@@ -157,7 +161,7 @@ h3 { margin: 1.75rem 0 .5rem; padding-bottom: .35rem; font-size: 1rem; font-weig
 .liste-pistes strong { display: block; color: var(--encre); }
 
 /* Pied : en bas à gauche, pour laisser le robot respirer */
-.pied { position: absolute; left: 1rem; bottom: 1rem; max-width: 24rem; font-size: .85rem; color: #f0f1f2; }
+.pied { position: absolute; left: 1rem; bottom: 1rem; max-width: none; white-space: nowrap; font-size: .85rem; color: #f0f1f2; }
 .pied p { margin: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
 
 @media (max-width: 40rem) {
