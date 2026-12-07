@@ -46,11 +46,11 @@ body::after {
   pointer-events: none;
 }
 .entete__image { display: block; height: auto; }
-.entete__image--gauche { 
-  width: 42rem;       /* Taille du logo */
-  margin-left: 2rem;  /* Décalage horizontal */
-  margin-top: 1rem;   /* Décalage vertical */
- }
+.entete__image--gauche {
+  width: min(42rem, 38.889vw, 77.778vh);
+  margin-left: 1.852vw;
+  margin-top: 1.852vh;
+}
 .entete__image[hidden] { display: none; }
 
 .scene { position: relative; z-index: 1; }
@@ -67,11 +67,11 @@ body::after {
 /* Robot : en bas à droite, dimensionné pour tenir à droite de la feuille, jamais dessous */
 .robot {
   position: absolute;
-  right: 2rem;       /* Distance depuis la droite */
-  bottom: 1rem;      /* Distance depuis le bas */
+  right: 1.852vw;
+  bottom: 1.852vh;
   display: block;
   height: auto;
-  width: 46rem;      /* Taille du robot */
+  width: min(46rem, 42.593vw, 85.185vh);
   pointer-events: none;
 }
 .robot[hidden] { display: none; }
@@ -168,8 +168,8 @@ h1 { margin: 0 0 1.25rem; font-size: 1.55rem; font-weight: 700; letter-spacing: 
 
 @media (max-width: 40rem) {
   .entete { padding: 1rem 1rem 0; }
-  .entete__image--gauche { width: 84vw; }
-  .robot { width: 44vw; }
+  .entete__image--gauche { width: min(42rem, 38.889vw, 77.778vh); }
+  .robot { width: min(46rem, 42.593vw, 85.185vh); }
   .pied { max-width: 46vw; white-space: normal; font-size: .75rem; }
   .plaque { padding: 1.25rem 1.1rem 1.5rem; }
   h1 { font-size: 1.3rem; }
