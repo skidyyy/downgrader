@@ -11,8 +11,8 @@ function nomPiste(str, pos) {
       let nom = n ? n[1] : '';
       nom = nom.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (a, d) => String.fromCharCode(+d)).replace(/&amp;/g, '&');
       if (m[1] === 'MainTrack' || m[1] === 'MasterTrack') nom = 'Master';
-      else if (m[1] === 'ReturnTrack') nom = (nom || 'Retour') + ' (retour)';
-      else if (!nom) nom = 'Piste sans nom';
+      else if (m[1] === 'ReturnTrack') nom = (nom || 'Return') + ' (return)';
+      else if (!nom) nom = 'Unnamed track';
       liste.push({ pos: m.index, nom });
     }
     _cachePistes = { str, liste };
@@ -20,7 +20,7 @@ function nomPiste(str, pos) {
   const l = _cachePistes.liste;
   let a = 0, b = l.length - 1, r = -1;
   while (a <= b) { const mid = (a + b) >> 1; if (l[mid].pos <= pos) { r = mid; a = mid + 1; } else b = mid - 1; }
-  return r >= 0 ? l[r].nom : 'Piste inconnue';
+  return r >= 0 ? l[r].nom : 'Unknown track';
 }
 const hzVersCutoff = (hz) => Math.max(0, Math.min(135, 69 + 12 * Math.log2(hz / 440)));
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -79,9 +79,9 @@ const CFG_AF = {
     const type = +man(b, 'Filter_Type');
     if (!(type >= 0 && type <= 4)) return null;   // DJ, Comb, Vowel...: pas d'équivalent
     const notes = [];
-    if ((+man(b, 'Lfo_Amount') || 0) || (+man(b, 'Envelope_Amount') || 0)) notes.push('LFO / enveloppe de l’Auto Filter ignorés');
-    const dw = man(b, 'DryWet'); if (dw !== null && +dw < 1) notes.push('Dry/Wet de l’Auto Filter ignoré');
-    if (+man(b, 'Filter_Circuit') || 0) notes.push('circuit de filtre non converti (remis sur Clean)');
+    if ((+man(b, 'Lfo_Amount') || 0) || (+man(b, 'Envelope_Amount') || 0)) notes.push('Auto Filter LFO / envelope ignored');
+    const dw = man(b, 'DryWet'); if (dw !== null && +dw < 1) notes.push('Auto Filter Dry/Wet ignored');
+    if (+man(b, 'Filter_Circuit') || 0) notes.push('filter circuit not converted (set to Clean)');
     return {
       vals: { On: man(b, 'On') || 'true', FilterType: String(type), Cutoff: String(hzVersCutoff(+man(b, 'Filter_Frequency'))),
               Resonance: man(b, 'Filter_Resonance'), Morph: man(b, 'Filter_Morph'), Drive: man(b, 'Filter_Drive'),
@@ -95,7 +95,7 @@ const CFG_ER = {
   build(b, man) {
     const blend = +man(b, 'NoiseBlend'), stereo = +man(b, 'StereoWidth');
     const mode = blend < 0.5 ? 0 : (stereo >= 0.5 ? 2 : 1);   // 0 = Sine, 1 = Noise, 2 = Wide Noise
-    const notes = ['mode de l’Erosion déduit de Noise Blend / Stereo Width'];
+    const notes = ['Erosion mode inferred from Noise Blend / Stereo Width'];
     return {
       vals: { On: man(b, 'On') || 'true', Mode: String(mode), Freq: String(borne(+man(b, 'Frequency'), 300, 18000)),
               Amplitude: String(borne(+man(b, 'Amount') * 200, 0, 200)), BandQ: String(borne(+man(b, 'FilterWidth'), 0.1, 2.5)) },
@@ -113,18 +113,18 @@ function convertir(xml, opts) {
     for (const [cfg, nom] of [[CFG_AF, 'Auto Filter'], [CFG_ER, 'Erosion']]) {
       const q = convertirAvecGabarit(xml, etat, cfg);
       xml = q.xml;
-      if (q.nb) { infos.push(nom + ' (12) converti en ' + nom + ' (11) : ' + q.nb + (q.notes.length ? ' (' + q.notes.join(', ') + ')' : '')); details.convertis.push({ nom: nom + ' (12) converti en ' + nom + ' (11)', pistes: q.pistes }); }
+      if (q.nb) { infos.push(nom + ' (12) converted to ' + nom + ' (11): ' + q.nb); details.convertis.push({ nom: nom, pistes: q.pistes, notes: q.notes }); }
     }
     xml = xml.replace(/<NextPointeeId Value="\d+"/, '<NextPointeeId Value="' + etat.nextId + '"');
   }
   // Appareils propres à Ableton 12 : suppression du bloc + des automations liées
-  const connus = {Roar:'Roar', AutoFilter2:'Auto Filter (version 12, type sans équivalent)', AutoPan2:'Auto Pan-Tremolo', AutoShift:'Auto Shift', Drift:'Drift', DrumCell:'Drum Cell', Erosion2:'Erosion (version 12, non convertie)', InstrumentMeld:'Meld', MidiCcControl:'CC Control', Shifter:'Shifter'};
+  const connus = {Roar:'Roar', AutoFilter2:'Auto Filter (12, filter type with no 11 equivalent)', AutoPan2:'Auto Pan-Tremolo', AutoShift:'Auto Shift', Drift:'Drift', DrumCell:'Drum Cell', Erosion2:'Erosion (12, not converted)', InstrumentMeld:'Meld', MidiCcControl:'CC Control', Shifter:'Shifter'};
   const proteges = ['PluginDevice','AudioEffectGroupDevice','MidiEffectGroupDevice','InstrumentGroupDevice','DrumGroupDevice','Amp','Delay','Eq8','Erosion','Gate','InstrumentVector','MultiSampler','StereoGain','Tuner'];
   const noms = Object.assign({}, connus);
   for (let n of (opts.extra || [])) {
     n = String(n).trim().replace(/^unknown class '?|'?$/gi, '');
     if (!n) continue;
-    if (!/^[A-Za-z0-9]+$/.test(n) || proteges.includes(n)) { warn.push('Nom refusé : ' + n); continue; }
+    if (!/^[A-Za-z0-9]+$/.test(n) || proteges.includes(n)) { warn.push('Name rejected: ' + n); continue; }
     noms[n] = n;
   }
   const supprimerBlocs = (tag, garder) => {
@@ -146,10 +146,10 @@ function convertir(xml, opts) {
     }
     return { nb, env, pistes };
   };
-  const phrase = (nom, r) => nom + ' : ' + r.nb + ' supprimé(s)' + (r.env ? ', ' + r.env + ' automation(s) liée(s) supprimée(s)' : '');
+  const phrase = (nom, r) => nom + ': ' + r.nb + ' removed' + (r.env ? ', ' + r.env + ' linked automation(s) removed' : '');
   for (const tag of Object.keys(noms)) {
     const r = supprimerBlocs(tag);
-    if (!r.nb) { if (!connus[tag]) warn.push('Aucun appareil « ' + tag + ' » trouvé dans le projet'); continue; }
+    if (!r.nb) { if (!connus[tag]) warn.push('No "' + tag + '" device found in the project'); continue; }
     infos.push(phrase(noms[tag], r)); details.supprimes.push({ nom: noms[tag], pistes: r.pistes });
   }
   // Max for Live : le format des appareils M4L de la 12 (MxPatchRef) n'existe pas dans la 11 (MxDPatchRef)
@@ -158,7 +158,7 @@ function convertir(xml, opts) {
     const r = supprimerBlocs(tag, (b) => !b.includes('<MxPatchRef'));
     m4l.nb += r.nb; m4l.env += r.env; m4l.pistes.push(...r.pistes);
   }
-  if (m4l.nb) { infos.push(phrase('Appareils Max for Live au format 12', m4l)); details.supprimes.push({ nom: 'Appareils Max for Live au format 12', pistes: m4l.pistes }); }
+  if (m4l.nb) { infos.push(phrase('Max for Live devices (Live 12 format)', m4l)); details.supprimes.push({ nom: 'Max for Live devices (Live 12 format)', pistes: m4l.pistes }); }
   // Saturator : "Oversampling" est un entier dans la 11 (0/1) et un booléen dans la 12
   xml = xml.replace(/<Saturator Id="\d+">[\s\S]*?<\/Saturator>/g, (b) => b.replace(/<Oversampling Value="true" \/>/g, '<Oversampling Value="1" />').replace(/<Oversampling Value="false" \/>/g, '<Oversampling Value="0" />'));
   xml = xml.replace(/<Ableton MajorVersion="5" MinorVersion="[^"]*"( SchemaChangeCount="[^"]*")? Creator="[^"]*"/,
@@ -185,6 +185,7 @@ function convertir(xml, opts) {
   }
   return { xml, warn, infos, details };
 }
+
 
 // =====================================================================
 // Interface
@@ -215,61 +216,64 @@ function dire(texte, erreur) {
   s.classList.toggle('statut--erreur', !!erreur);
 }
 
-function remplir(idListe, lignes, vide) {
-  const ul = $(idListe);
-  ul.textContent = '';
-  if (!lignes.length && vide) {
-    const li = document.createElement('li');
-    li.className = 'vide';
-    li.textContent = vide;
-    ul.appendChild(li);
-  }
-  for (const l of lignes) {
-    const li = document.createElement('li');
-    li.textContent = l;
-    ul.appendChild(li);
-  }
-}
-
-// Pistes concernées : « Roar : 2-Group, 5-Group (Bounce) ×2 »
+// « Track A, Track B ×2 »
 function regrouper(pistes) {
   const n = {};
   pistes.forEach((p) => { n[p] = (n[p] || 0) + 1; });
   return Object.entries(n).map(([nom, k]) => (k > 1 ? nom + ' ×' + k : nom)).join(', ');
 }
-function remplirPistes(details) {
-  const ul = $('liste-pistes');
-  ul.textContent = '';
-  const lignes = [];
-  details.supprimes.forEach((d) => lignes.push([d.nom + ' (supprimé)', regrouper(d.pistes)]));
-  details.convertis.forEach((d) => lignes.push([d.nom, regrouper(d.pistes)]));
-  lignes.forEach(([titre, pistes]) => {
+
+// Remplit un menu déroulant : éléments = [{ nom, pistes, notes }], verbe = « removed » / « converted »
+function remplirMenu(id, titre, elements, verbe) {
+  const bloc = $('bloc-' + id), liste = $('liste-' + id);
+  liste.textContent = '';
+  const total = elements.reduce((s, e) => s + (e.pistes ? e.pistes.length : 1), 0);
+  elements.forEach((e) => {
     const li = document.createElement('li');
-    const b = document.createElement('strong');
-    b.textContent = titre;
-    const p = document.createElement('span');
-    p.textContent = pistes;
-    li.append(b, p);
-    ul.appendChild(li);
+    const nom = document.createElement('strong');
+    if (e.pistes && e.pistes.length) {
+      const distinctes = new Set(e.pistes).size;
+      nom.textContent = e.nom + ' ' + verbe + ' on ' + (distinctes > 1 ? 'these tracks' : 'this track');
+    } else {
+      nom.textContent = e.nom;
+    }
+    li.appendChild(nom);
+    if (e.pistes && e.pistes.length) {
+      const p = document.createElement('span');
+      p.textContent = regrouper(e.pistes);
+      li.appendChild(p);
+    }
+    (e.notes || []).forEach((n) => {
+      const x = document.createElement('span');
+      x.textContent = n;
+      li.appendChild(x);
+    });
+    liste.appendChild(li);
   });
-  $('details-pistes').hidden = !lignes.length;
-  $('details-pistes').open = false;
+  $('resume-' + id).textContent = titre + ' (' + total + ')';
+  bloc.hidden = !elements.length;
+  bloc.open = false;
+}
+
+function afficherDepot() {
+  $('resultat').hidden = true;
+  $('depot').hidden = false;
+  dire('');
+  $('fichier').focus();
 }
 
 let urlTelechargement = null;
 
 async function convertirFichier(fichier) {
   if (!fichier) return;
-  $('resultat').hidden = true;
-  dire('Conversion en cours…');
+  dire('Converting…');
   try {
     const xml = await new Response(fichier.stream().pipeThrough(new DecompressionStream('gzip'))).text();
     const m = xml.match(/<Ableton [^>]*MinorVersion="([^"]*)"/);
-    if (!m) { dire('Ce fichier n’est pas un projet Ableton.', true); return; }
-    if (!/^12/.test(m[1])) { dire('Ce projet n’a pas été créé avec Ableton 12 (version ' + m[1] + '). Il n’y a rien à convertir.', true); return; }
+    if (!m) { dire('This is not an Ableton project.', true); return; }
+    if (!/^12/.test(m[1])) { dire('This project was not made with Ableton 12 (version ' + m[1] + '). Nothing to convert.', true); return; }
 
     const r = convertir(xml, {
-      supprimerGrooves: $('opt-grooves').checked,
       extra: $('opt-extra').value.split(',')
     });
 
@@ -280,23 +284,18 @@ async function convertirFichier(fichier) {
     const lien = $('telecharger');
     lien.href = urlTelechargement;
     lien.download = nom;
-    lien.textContent = 'Télécharger ' + nom;
+    lien.textContent = 'Download ' + nom;
 
-    const convertis = r.infos.filter((l) => /converti/.test(l));
-    const supprimes = r.infos.filter((l) => !/converti/.test(l));
-    remplir('liste-supprimes', supprimes, 'Aucun appareil supprimé.');
-    remplirPistes(r.details);
-    remplir('liste-convertis', convertis);
-    $('bloc-convertis').hidden = !convertis.length;
-    remplir('liste-notes', r.warn);
-    $('bloc-notes').hidden = !r.warn.length;
+    remplirMenu('supprimes', 'Removed devices', r.details.supprimes, 'removed');
+    remplirMenu('convertis', 'Converted devices', r.details.convertis, 'converted');
+    remplirMenu('notes', 'Notes', r.warn.map((w) => ({ nom: w })));
 
+    dire('');
+    $('depot').hidden = true;
     $('resultat').hidden = false;
-    dire('Conversion terminée.');
-    const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $('resultat').scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'start' });
+    lien.focus();
   } catch (e) {
-    dire('La conversion a échoué : ' + e.message + '. Vérifie que le fichier est un projet .als enregistré par Ableton 12.', true);
+    dire('Could not read this file. Make sure it is an .als file saved by Ableton 12.', true);
   }
 }
 
@@ -309,3 +308,4 @@ zone.addEventListener('drop', (e) => {
   zone.classList.remove('survol');
   convertirFichier(e.dataTransfer.files[0]);
 });
+$('autre').addEventListener('click', afficherDepot);
